@@ -1,16 +1,17 @@
 # gitplus
 
-A new Flutter project.
+A Flutter project to search GitHub repositories using Github API.
 
-## Getting Started
+API from: [GitHub API](https://docs.github.com/en/rest/search/search?apiVersion=2026-03-10#search-repositories)
 
-This project is a starting point for a Flutter application.
+## Functionalities include -
+1. Search via text input
+2. Number of results in 1 page
+3. Navigate between search pages
+4. Sorting by forks, stars, help-wanted-issues, and updated
+5. Ordering in ascending or descending order
 
-A few resources to get you started if this is your first Flutter project:
-
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
-
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## Topics covered
+1. Fetching API data
+2. JSON serialisation
+3. Rate limiting
