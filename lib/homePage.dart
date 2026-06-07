@@ -21,6 +21,15 @@ class _HomepageState extends State<Homepage> {
   bool isOrderDesc = true;
   String orderBy = "desc";
   int pageNumber = 1;
+  int get pg => (totalSearchCount / perPageValue).ceil();
+
+  int pageNumberGetter(int index) {
+    return pageNumber > 3
+        ? pageNumber < pg - 2
+            ? pageNumber + (-3 + index)
+            : pg - (5 - index)
+        : index;
+  }
 
   List<GitItem> items = [];
 
@@ -39,8 +48,6 @@ class _HomepageState extends State<Homepage> {
 
   @override
   Widget build(BuildContext context) {
-    int pg = (totalSearchCount / perPageValue).ceil();
-
     return Scaffold(
       backgroundColor: Colors.white,
       body: Center(
@@ -50,85 +57,68 @@ class _HomepageState extends State<Homepage> {
             searchBox(),
             resAndSort(),
             (totalSearchCount == 0)
-                ? SizedBox()
-                : Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                    children: [
-                      IconButton(
-                          onPressed: pageNumber == 1
-                              ? null
-                              : () {
-                                  pageNumber -= 1;
-                                  _throttler.throttle(
-                                      duration: throttleDuration,
-                                      onThrottle: () {
-                                        searchMethod(_controller.text);
-                                      });
-                                },
-                          icon: Icon(Icons.arrow_left_rounded)),
-                      PageTab(
-                        pageNumber: pageNumber > 3
-                            ? pageNumber < pg - 2
-                                ? pageNumber - 2
-                                : pg - 4
-                            : 1,
-                        isActive: pageNumber == 1,
-                      ),
-                      if (pg >= 2)
-                        PageTab(
-                          pageNumber: pageNumber > 3
-                              ? pageNumber < pg - 2
-                                  ? pageNumber - 1
-                                  : pg - 3
-                              : 2,
-                          isActive: pageNumber == 2,
-                        ),
-                      if (pg >= 3)
-                        PageTab(
-                          pageNumber: pageNumber > 3
-                              ? pageNumber < pg - 2
-                                  ? pageNumber
-                                  : pg - 2
-                              : 3,
-                          isActive: pageNumber >= 3 &&
-                              (pageNumber <= pg - 2 || pg == 3),
-                        ),
-                      if (pg >= 4)
-                        PageTab(
-                          pageNumber: pageNumber > 3
-                              ? pageNumber < pg - 2
-                                  ? pageNumber + 1
-                                  : pg - 1
-                              : 4,
-                          isActive: pageNumber == pg - 1,
-                        ),
-                      if (pg >= 5)
-                        PageTab(
-                          pageNumber: pageNumber > 3
-                              ? pageNumber < pg - 2
-                                  ? pageNumber + 2
-                                  : pg
-                              : 5,
-                          isActive: pageNumber == pg,
-                        ),
-                      IconButton(
-                          onPressed: pageNumber.toDouble() == pg
-                              ? null
-                              : () {
-                                  pageNumber += 1;
-                                  _throttler.throttle(
-                                      duration: throttleDuration,
-                                      onThrottle: () {
-                                        searchMethod(_controller.text);
-                                      });
-                                },
-                          icon: Icon(Icons.arrow_right_rounded)),
-                    ],
-                  ),
+                ? Expanded(child: Center(child: Text("Search with keyword")))
+                : pagination(),
             listView(),
           ],
         ),
       ),
+    );
+  }
+
+  Row pagination() {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+      children: [
+        IconButton(
+            onPressed: pageNumber == 1
+                ? null
+                : () {
+                    pageNumber -= 1;
+                    _throttler.throttle(
+                        duration: throttleDuration,
+                        onThrottle: () {
+                          searchMethod(_controller.text);
+                        });
+                  },
+            icon: Icon(Icons.arrow_left_rounded)),
+        PageTab(
+          pageNumber: pageNumberGetter(1),
+          isActive: pageNumber == 1,
+        ),
+        if (pg >= 2)
+          PageTab(
+            pageNumber: pageNumberGetter(2),
+            isActive: pageNumber == 2,
+          ),
+        if (pg >= 3)
+          PageTab(
+            pageNumber: pageNumberGetter(3),
+            isActive: pageNumber >= 3 && (pageNumber <= pg - 2 || pg == 3),
+          ),
+        if (pg >= 4)
+          PageTab(
+            pageNumber: pageNumberGetter(4),
+            isActive: pageNumber == pg - 1,
+          ),
+        if (pg >= 5)
+          PageTab(
+            pageNumber: pageNumberGetter(5),
+            isActive: pageNumber == pg,
+          ),
+        IconButton(
+            onPressed: pageNumber.toDouble() == pg
+                ? null
+                : () {
+                    pageNumber += 1;
+                    _throttler.throttle(
+                        duration: throttleDuration,
+                        onThrottle: () {
+                          searchMethod(_controller.text);
+                        });
+                  },
+            icon: Icon(Icons.arrow_right_rounded)),
+      ],
     );
   }
 

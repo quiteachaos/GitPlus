@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'dart:developer';
 
 import 'package:http/http.dart' as http;
 
@@ -50,15 +49,7 @@ class GitData {
 
   static int counter = 0;
 
-  static void ratelimit() {
-    final datetime = DateTime.now();
-    counter += 1;
-    log("PRINT:: $datetime & $counter");
-  }
-
   static GitData fromJson(Map<String, dynamic> data) {
-    ratelimit();
-    log(data.toString());
     return GitData(
       totalCount: data["total_count"],
       items: List.from(data["items"] as List)
